@@ -27,6 +27,10 @@ The stack installs dependencies from `package-lock.json`, applies the D1 migrati
 (idempotent) and starts Vite on <http://localhost:3000>. Vite runs the Worker in `workerd`
 through `@cloudflare/vite-plugin`, so local behaviour matches production.
 
+The emulated database is stored per `database_id`, so changing that value in
+`wrangler.jsonc` starts a fresh empty local D1 — restart the stack (or run
+`npm run db:migrate`) to apply the migrations to it.
+
 Outside Docker the same thing is `npm ci && npm run dev`.
 
 ### The owner account
@@ -59,20 +63,28 @@ uploads through the portal go to the `MEDIA` R2 bucket and are served from `/api
 
 ## Deploy to Cloudflare
 
-`wrangler.jsonc` already declares the `DB` (D1) and `MEDIA` (R2) bindings, but it still
-carries a **placeholder `database_id`** — the app has not been deployed to a Cloudflare
-account yet. To finish the migration:
+**Deployed:** <https://essyhle-bake.essyhle-bake.workers.dev> — Worker `essyhle-bake`,
+D1 database `essyhle-bake` (`39ca8468-1019-4858-8a74-3ccdc1f9995b`, set in
+`wrangler.jsonc`), migrations applied and content seeded.
+
+**Still to do — the R2 bucket.** R2 is not enabled on the Cloudflare account yet, so
+`essyhle-bake-media` does not exist and the deployed Worker was published without the
+`MEDIA` binding: everything except admin image uploads works. To finish:
 
 ```bash
-npx wrangler login
-npx wrangler d1 create essyhle-bake          # copy the database_id it prints
+# 1. Cloudflare dashboard › R2 › Enable R2 (needs a payment method; the free tier is enough)
 npx wrangler r2 bucket create essyhle-bake-media
-# put the real database_id into wrangler.jsonc
-npm run db:migrate:remote                    # create the tables and seed the content
-npm run deploy                               # wrangler deploy -> https://essyhle-bake.<account>.workers.dev
+npm run build && npx wrangler deploy         # publishes the Worker with the MEDIA binding
 ```
 
-A custom domain is then attached to the Worker in the Cloudflare dashboard.
+After that, admin uploads land in R2 and are served from `/api/files/:key`.
+
+```bash
+npm run db:migrate:remote   # apply migrations to the real database (already applied)
+npm run deploy              # wrangler deploy — rebuild first: npm run build
+```
+
+A custom domain is attached to the Worker in the Cloudflare dashboard.
 
 The app needs no runtime secrets: sessions are random tokens stored (hashed) in D1, so
 there is no signing key to configure. The only credentials involved are the Cloudflare API
@@ -85,6 +97,9 @@ token used by `wrangler` on your machine.
   inbox. Connect an email service to finish that flow.
 - **Google sign-in is not implemented.** The sign-in page still renders the button from the
   original design; the backend answers "not available in this app".
+- **Admin image uploads need the R2 bucket.** Until `essyhle-bake-media` exists and the Worker
+  is redeployed with the `MEDIA` binding, `POST /api/files/upload` fails. Images already in
+  `public/media/` are served normally.
 - **MFA is off.** The pages exist, but the backend has no second factor enrolled.
 - **TanStack Start warns that server functions have no CSRF middleware** (the order form is
   one). The framework's `createCsrfMiddleware` is the intended fix in `src/start.js`; it was

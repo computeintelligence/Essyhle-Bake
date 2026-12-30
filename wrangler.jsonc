@@ -8,10 +8,12 @@
     {
       "binding": "DB",
       "database_name": "essyhle-bake",
-      "database_id": "5b1e2f3a-7c4d-4e8f-9a6b-1c2d3e4f5a6b",
+      "database_id": "39ca8468-1019-4858-8a74-3ccdc1f9995b",
       "migrations_dir": "migrations"
     }
   ],
+  // R2 must be enabled on the account and the bucket created before deploying:
+  // `wrangler r2 bucket create essyhle-bake-media`.
   "r2_buckets": [
     {
       "binding": "MEDIA",
