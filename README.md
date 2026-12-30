@@ -1,39 +1,111 @@
-# Base44 App — TanStack Start
+# Essyhle Bake
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+The Essyhle Bake storefront and owner portal: [TanStack Start](https://tanstack.com/start)
+(React 19, plain JavaScript) running on **Cloudflare Workers**, with **Cloudflare D1**
+for every record and **Cloudflare R2** for uploaded images. Nothing in the app talks to
+the Base44 platform any more — the site, the data and the accounts are all served by the
+Worker.
 
-## What is in the starter
+## Routes
 
-| Route | File |
-| --- | --- |
-| `/` | `src/routes/index.jsx` — a placeholder home page, replaced by the app's own |
+| Area | Path | Notes |
+| --- | --- | --- |
+| Storefront | `/`, `/about`, `/menu`, `/promotions`, `/blog`, `/blog/$slug`, `/contact`, `/cart`, `/order-confirmed` | public, server-rendered |
+| Sign-in | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/mfa` | email + password, HttpOnly session cookie |
+| Owner portal | `/admin`, `/admin/orders`, `/admin/inventory`, `/admin/promotions`, `/admin/finance`, `/admin/blog`, `/admin/inbox` | gated by `src/routes/_authed.jsx`; requires a user whose `role` is `admin` |
 
 ## Run locally
 
-```bash
-npm ci
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + app together
-```
-
-## Build and publish
+The app runs in Docker; D1 and R2 are emulated on disk under `.wrangler/state`, so no
+Cloudflare account is needed to develop.
 
 ```bash
-npm run build         # -> dist/client (assets) + dist/server (the Worker)
-base44 deploy         # or publish from the Base44 builder
+docker compose -f docker-compose.base44.yml up -d --build
 ```
 
-There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
+The stack installs dependencies from `package-lock.json`, applies the D1 migrations
+(idempotent) and starts Vite on <http://localhost:3000>. Vite runs the Worker in `workerd`
+through `@cloudflare/vite-plugin`, so local behaviour matches production.
+
+Outside Docker the same thing is `npm ci && npm run dev`.
+
+### The owner account
+
+`migrations/0002_seed.sql` seeds the migrated content and one admin user:
+
+- `computeintelligence.office@gmail.com` — `role = 'admin'`
+
+The seeded password is the one agreed with the owner when the app was migrated. Change it
+from the app once you are signed in, and never commit a real password to this repository.
+
+## Data
+
+| Migration | Contents |
+| --- | --- |
+| `migrations/0001_init.sql` | every table: `products`, `promotions`, `blog_posts`, `orders`, `expenses`, `contact_messages`, `newsletter_subscribers`, `users`, `sessions`, `password_resets` |
+| `migrations/0002_seed.sql` | the content migrated from the original Base44 app: 21 products, 2 promotions, 5 journal posts, 3 expenses, the admin user |
+
+```bash
+npm run db:migrate          # apply migrations to the local emulated D1
+npm run db:migrate:remote   # apply them to the real D1 database
+```
+
+The entity definitions — tables, columns, types and who may read or write them — live in
+`src/lib/schema.js`. `src/lib/db.server.js` turns them into SQL, and `src/lib/access.server.js`
+enforces the `access` rules on every request.
+
+Images already shipped with the app are static files in `public/media/`. Images an admin
+uploads through the portal go to the `MEDIA` R2 bucket and are served from `/api/files/:key`.
+
+## Deploy to Cloudflare
+
+`wrangler.jsonc` already declares the `DB` (D1) and `MEDIA` (R2) bindings, but it still
+carries a **placeholder `database_id`** — the app has not been deployed to a Cloudflare
+account yet. To finish the migration:
+
+```bash
+npx wrangler login
+npx wrangler d1 create essyhle-bake          # copy the database_id it prints
+npx wrangler r2 bucket create essyhle-bake-media
+# put the real database_id into wrangler.jsonc
+npm run db:migrate:remote                    # create the tables and seed the content
+npm run deploy                               # wrangler deploy -> https://essyhle-bake.<account>.workers.dev
+```
+
+A custom domain is then attached to the Worker in the Cloudflare dashboard.
+
+The app needs no runtime secrets: sessions are random tokens stored (hashed) in D1, so
+there is no signing key to configure. The only credentials involved are the Cloudflare API
+token used by `wrangler` on your machine.
+
+## Known gaps
+
+- **Password-reset email is not delivered.** `/api/auth/password-reset-request` stores a
+  single-use token, but no mail provider is connected, so the reset link never reaches the
+  inbox. Connect an email service to finish that flow.
+- **Google sign-in is not implemented.** The sign-in page still renders the button from the
+  original design; the backend answers "not available in this app".
+- **MFA is off.** The pages exist, but the backend has no second factor enrolled.
+- **TanStack Start warns that server functions have no CSRF middleware** (the order form is
+  one). The framework's `createCsrfMiddleware` is the intended fix in `src/start.js`; it was
+  left alone here so the order flow keeps its current, tested behaviour. Add it and re-test
+  placing an order.
 
 ## How the pieces fit
 
-- **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
-- **Server functions** (in `src/lib/server-fns.js`, created with the first one) are RPCs created with `createServerFn`. `src/start.js` runs every one of them through `authMiddleware`, which sends the visitor's token along, so `context.getBase44()` returns a client acting as that visitor and entity access rules apply. `context.getBase44().asServiceRole` bypasses them, so use it only after authenticating the caller (`.middleware([requireUser])`) and checking they may access the records involved: server functions and server routes are public endpoints anyone can call with any input. See **Server Security** in `AGENTS.md`. Call it only in handlers that need Base44: it reads the platform headers, and a handler that never calls it works without them.
-- **Secrets** are read in server code with `import { secrets } from "base44:runtime"` → `secrets.get("NAME")`, inside a handler. Never `process.env`.
-- **Server routes** (`src/routes/api/*.js`) are raw HTTP endpoints for URLs something other than the app's own code requests (webhooks, downloads, feeds); the app's pages call server functions. Routes for callers without a Base44 login go under `src/routes/api/public-routes/`, the only prefix a Private app leaves open; one whose caller can prove itself (webhook, signed link) checks it with `verifyCaller` from `src/lib/auth-middleware.js`. `src/start.js` runs every request through `base44RequestMiddleware`, so their `server.handlers` receive the same `context.getBase44()` (`({ request, params, context }) => …`).
-- **Server-only code** lives in `*.server.js` files (TanStack refuses to bundle them for the browser).
-- **Auth** is resolved client-side after hydration (`useAuth()`); the server is anonymous on a document request, so give per-user pages `ssr: false`.
-- **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
-- **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
-- **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
+- **Pages** are files in `src/routes/`. Public pages live under `_site/`, the owner portal
+  under `_authed/` (the login gate), and the auth pages at the top level.
+- **The browser talks to the app's own API.** `src/api/backend.js` is a small client for
+  `src/routes/api/*` that keeps the call shapes the pages already used
+  (`backend.entities.Product.list({ sort, limit })`, `backend.auth.login(...)`, …).
+- **Server routes** (`src/routes/api/`) are the HTTP surface: `/api/data/:entity` (list,
+  create), `/api/data/:entity/:id` (read, update, delete), `/api/auth/*`, `/api/files/*`.
+  Each one checks `src/lib/access.server.js` before touching D1.
+- **Server functions** in `src/lib/server-fns.js` serve the storefront's own reads and the
+  order form; they call `src/lib/db.server.js` directly and validate their input with zod.
+- **Accounts** are PBKDF2-SHA256 hashes in D1; a session is an opaque random token in an
+  HttpOnly cookie, stored only as a SHA-256 digest (`src/lib/auth.server.js`).
+- **Server-only code** lives in `*.server.js` files, so the Worker bindings never reach the
+  browser bundle.
+- `src/server.js`, `src/lib/error-capture.js` and `src/lib/error-capture.server.js` are
+  Base44-managed files that report server errors to Base44; leave them as they are.
