@@ -1,0 +1,64 @@
+{
+  "name": "StockAdjustment",
+  "type": "object",
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "title": "Product id"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Product"
+    },
+    "quantity_change": {
+      "type": "number",
+      "title": "Change"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason",
+      "enum": [
+        "Baked",
+        "Sold",
+        "Wastage",
+        "Correction"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "red",
+        "gray"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "title": "Note"
+    }
+  },
+  "required": [
+    "product_id",
+    "quantity_change"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "name": "Promotion",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "code": {
+      "type": "string",
+      "title": "Promo code"
+    },
+    "discount_type": {
+      "type": "string",
+      "title": "Discount type",
+      "enum": [
+        "Percentage",
+        "Fixed amount"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    },
+    "discount_value": {
+      "type": "number",
+      "title": "Discount value"
+    },
+    "min_subtotal": {
+      "type": "number",
+      "title": "Minimum subtotal"
+    },
+    "start_date": {
+      "type": "string",
+      "title": "Starts"
+    },
+    "end_date": {
+      "type": "string",
+      "title": "Ends"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+    },
+    "show_on_site": {
+      "type": "boolean",
+      "title": "Show on website",
+      "default": true
+    }
+  },
+  "required": [
+    "title",
+    "discount_type",
+    "discount_value"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

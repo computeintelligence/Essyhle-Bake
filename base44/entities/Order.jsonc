@@ -1,0 +1,173 @@
+{
+  "name": "Order",
+  "type": "object",
+  "properties": {
+    "order_ref": {
+      "type": "string",
+      "title": "Order reference"
+    },
+    "customer_name": {
+      "type": "string",
+      "title": "Customer name"
+    },
+    "customer_phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "customer_email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "fulfilment": {
+      "type": "string",
+      "title": "Pickup or delivery",
+      "enum": [
+        "Pickup",
+        "Delivery"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "delivery_address": {
+      "type": "string",
+      "title": "Delivery address"
+    },
+    "requested_date": {
+      "type": "string",
+      "title": "Requested date"
+    },
+    "items": {
+      "type": "array",
+      "title": "Items",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit_price": {
+            "type": "number"
+          },
+          "line_total": {
+            "type": "number"
+          },
+          "cost_total": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "subtotal": {
+      "type": "number",
+      "title": "Subtotal"
+    },
+    "discount": {
+      "type": "number",
+      "title": "Discount"
+    },
+    "promotion_code": {
+      "type": "string",
+      "title": "Promotion code"
+    },
+    "total": {
+      "type": "number",
+      "title": "Order total"
+    },
+    "deposit_amount": {
+      "type": "number",
+      "title": "50% deposit"
+    },
+    "deposit_paid": {
+      "type": "boolean",
+      "title": "Deposit received",
+      "default": false
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "Payment status",
+      "enum": [
+        "Awaiting deposit",
+        "Deposit paid",
+        "Paid in full"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ]
+    },
+    "balance_due": {
+      "type": "number",
+      "title": "Balance due"
+    },
+    "status": {
+      "type": "string",
+      "title": "Order status",
+      "enum": [
+        "New",
+        "Confirmed",
+        "Baking",
+        "Ready",
+        "Completed",
+        "Cancelled"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple",
+        "pink",
+        "green",
+        "red"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "cost_total": {
+      "type": "number",
+      "title": "Cost of goods"
+    }
+  },
+  "required": [
+    "customer_name",
+    "customer_phone",
+    "total"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "name": "Expense",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "title": "Date"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "Ingredients",
+        "Packaging",
+        "Utilities",
+        "Transport",
+        "Equipment",
+        "Marketing",
+        "Other"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "gray",
+        "purple",
+        "pink",
+        "green",
+        "gray"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Amount (ZAR)"
+    },
+    "supplier": {
+      "type": "string",
+      "title": "Supplier"
+    },
+    "receipt_ref": {
+      "type": "string",
+      "title": "Receipt reference"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "date",
+    "category",
+    "amount"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
