@@ -67,17 +67,15 @@ uploads through the portal go to the `MEDIA` R2 bucket and are served from `/api
 D1 database `essyhle-bake` (`39ca8468-1019-4858-8a74-3ccdc1f9995b`, set in
 `wrangler.jsonc`), migrations applied and content seeded.
 
-**Still to do — the R2 bucket.** R2 is not enabled on the Cloudflare account yet, so
-`essyhle-bake-media` does not exist and the deployed Worker was published without the
-`MEDIA` binding: everything except admin image uploads works. To finish:
+**Media bucket:** R2 is enabled on the account and the bucket `essyhle-bake-media` exists;
+the deployed Worker carries the `MEDIA` binding. Admin uploads land in R2 and are served
+from `/api/files/:key` (verified on the deployed Worker). On a new Cloudflare account the
+bucket is one command:
 
 ```bash
-# 1. Cloudflare dashboard › R2 › Enable R2 (needs a payment method; the free tier is enough)
 npx wrangler r2 bucket create essyhle-bake-media
 npm run build && npx wrangler deploy         # publishes the Worker with the MEDIA binding
 ```
-
-After that, admin uploads land in R2 and are served from `/api/files/:key`.
 
 ```bash
 npm run db:migrate:remote   # apply migrations to the real database (already applied)
@@ -97,9 +95,9 @@ token used by `wrangler` on your machine.
   inbox. Connect an email service to finish that flow.
 - **Google sign-in is not implemented.** The sign-in page still renders the button from the
   original design; the backend answers "not available in this app".
-- **Admin image uploads need the R2 bucket.** Until `essyhle-bake-media` exists and the Worker
-  is redeployed with the `MEDIA` binding, `POST /api/files/upload` fails. Images already in
-  `public/media/` are served normally.
+- **Admin image uploads work but the bucket is empty.** `POST /api/files/upload` stores to the
+  `MEDIA` R2 bucket. Images migrated from Base44 live in `public/media/` as static files, so
+  the bucket only holds new uploads.
 - **MFA is off.** The pages exist, but the backend has no second factor enrolled.
 - **TanStack Start warns that server functions have no CSRF middleware** (the order form is
   one). The framework's `createCsrfMiddleware` is the intended fix in `src/start.js`; it was
