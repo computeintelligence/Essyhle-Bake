@@ -1,0 +1,55 @@
+# Local development stack for Essyhle Bake.
+#
+# The app is a TanStack Start application that runs on Cloudflare Workers. Vite
+# starts the Worker in workerd through @cloudflare/vite-plugin, and the local D1
+# database and R2 bucket are emulated on disk under .wrangler/state — the same
+# bindings the deployed Worker uses.
+#
+#   docker compose -f docker-compose.base44.yml up -d --build
+#
+# Port 3000 is the app. Migrations run once per start (idempotent) before Vite.
+
+services:
+  web:
+    image: node:22
+    working_dir: /app
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -f node_modules/.base44-lock ] || [ "$$(sha256sum package-lock.json | cut -d' ' -f1)" != "$$(cat node_modules/.base44-lock)" ]; then
+          npm ci --no-audit --no-fund
+          sha256sum package-lock.json | cut -d' ' -f1 > node_modules/.base44-lock
+        fi
+        npx wrangler d1 migrations apply essyhle-bake --local
+        exec npx vite dev --host 0.0.0.0 --port 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/app"
+      - node_modules:/app/node_modules
+    # Platform-delivered secrets (Cloudflare account id + API token for wrangler).
+    # Last, so a dashboard value always wins over anything above it.
+    env_file:
+      - /run/base44/app.env
+    environment:
+      - BASE44_PREVIEW_MODE
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
+      - CI=true
+      - HOME=/tmp
+      - WRANGLER_SEND_METRICS=false
+      - NODE_OPTIONS=--max-old-space-size=4096
+    restart: on-failure
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+volumes:
+  node_modules:

@@ -1,0 +1,48 @@
+import { IMAGES } from "@/lib/catalog";
+
+export const HERO_SLIDES = [
+  {
+    id: "welcome",
+    eyebrow: "Bliss in every bite",
+    title: ["Baked With Love,", "Served With Bliss"],
+    text: "From feather-light buttermilk scones to slow-baked breakfast loaves — made fresh to order, in small batches, for every occasion worth celebrating.",
+    image: IMAGES.hero,
+    alt: "The Essyhle Bake counter at golden hour",
+    primary: { label: "View Menu", to: "/menu" },
+    secondary: { label: "Place an Order", to: "/menu" },
+    note: "50% deposit secures every order",
+  },
+  {
+    id: "scones",
+    eyebrow: "Fresh from the oven",
+    title: ["Buttermilk Scones,", "Feather-Light"],
+    text: "Mixed cold, baked hot and out of the oven before the morning rush. Order a 5L, 10L or 20L tray for the table, the meeting or the church hall.",
+    image: IMAGES.scones,
+    alt: "A tray of golden buttermilk scones",
+    primary: { label: "Order scones", to: "/menu" },
+    secondary: { label: "See the menu", to: "/menu" },
+    note: "Baked the morning of collection",
+  },
+  {
+    id: "loaves",
+    eyebrow: "Weekend loaves",
+    title: ["Slow-Baked", "Breakfast Loaves"],
+    text: "Banana, blueberry, lemon and orange — dense, moist and best sliced thick while still warm. A loaf that makes the whole kitchen smell like Sunday.",
+    image: IMAGES.loaves,
+    alt: "Sliced breakfast loaves cooling on the counter",
+    primary: { label: "Choose a loaf", to: "/menu" },
+    secondary: { label: "Start an order", to: "/menu" },
+    note: "Blueberry · Banana · Lemon · Orange",
+  },
+  {
+    id: "muffins",
+    eyebrow: "Made for a crowd",
+    title: ["Muffins That", "Dome Every Time"],
+    text: "Domed tops, a tender crumb and fruit all the way through. Boxes of 8, 16 and 24 — the easiest thing to carry into a birthday or a Monday meeting.",
+    image: IMAGES.muffins,
+    alt: "A box of freshly baked muffins",
+    primary: { label: "Build a box", to: "/menu" },
+    secondary: { label: "Browse the menu", to: "/menu" },
+    note: "Boxes of 8 · 16 · 24",
+  },
+];

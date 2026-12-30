@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "essyhle-bake",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server.js",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "essyhle-bake",
+      "database_id": "39ca8468-1019-4858-8a74-3ccdc1f9995b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // R2 must be enabled on the account and the bucket created before deploying:
+  // `wrangler r2 bucket create essyhle-bake-media`.
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "essyhle-bake-media"
+    }
+  ]
+}

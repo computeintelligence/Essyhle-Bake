@@ -1,0 +1,92 @@
+{
+  "name": "BlogPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "slug": {
+      "type": "string",
+      "title": "URL slug"
+    },
+    "excerpt": {
+      "type": "string",
+      "title": "Excerpt"
+    },
+    "content": {
+      "type": "string",
+      "title": "Body (Markdown)"
+    },
+    "cover_image": {
+      "type": "string",
+      "title": "Cover image URL"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "Baking guides",
+        "Recipes",
+        "Behind the bake",
+        "Ordering",
+        "News"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "purple",
+        "blue",
+        "gray"
+      ]
+    },
+    "author": {
+      "type": "string",
+      "title": "Author"
+    },
+    "published_date": {
+      "type": "string",
+      "title": "Published date",
+      "format": "date"
+    },
+    "reading_time": {
+      "type": "number",
+      "title": "Reading time (minutes)"
+    },
+    "published": {
+      "type": "boolean",
+      "title": "Published",
+      "default": true
+    },
+    "seo_title": {
+      "type": "string",
+      "title": "SEO title"
+    },
+    "seo_description": {
+      "type": "string",
+      "title": "SEO description"
+    }
+  },
+  "required": [
+    "title",
+    "slug"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

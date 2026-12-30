@@ -1,0 +1,91 @@
+{
+  "name": "Product",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "Scones",
+        "Biscuits",
+        "Muffins",
+        "Loaves"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple",
+        "green"
+      ]
+    },
+    "variant": {
+      "type": "string",
+      "title": "Size / Variant"
+    },
+    "flavor": {
+      "type": "string",
+      "title": "Flavour"
+    },
+    "price": {
+      "type": "number",
+      "title": "Price (ZAR)"
+    },
+    "cost_price": {
+      "type": "number",
+      "title": "Cost per unit (ZAR)"
+    },
+    "stock_quantity": {
+      "type": "number",
+      "title": "Stock on hand"
+    },
+    "reorder_threshold": {
+      "type": "number",
+      "title": "Reorder threshold"
+    },
+    "available": {
+      "type": "boolean",
+      "title": "Available on site",
+      "default": true
+    },
+    "image": {
+      "type": "string",
+      "title": "Image URL"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "sort_order": {
+      "type": "number",
+      "title": "Sort order"
+    }
+  },
+  "required": [
+    "name",
+    "category",
+    "variant",
+    "price"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
